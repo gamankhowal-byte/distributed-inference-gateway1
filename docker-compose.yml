@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - GATEWAY_DB_PATH=/app/data/gateway_logs.db
+      - GATEWAY_API_URL=http://api:8000
+    volumes:
+      - gateway-data:/app/data
+
+  dashboard:
+    build: .
+    command: streamlit run dashboard/streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    environment:
+      - GATEWAY_DB_PATH=/app/data/gateway_logs.db
+    volumes:
+      - gateway-data:/app/data
+    depends_on:
+      - api
+
+volumes:
+  gateway-data:
